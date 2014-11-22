@@ -12,7 +12,7 @@ Or directly packaged with different package managers:
 
 # Getting the source
 ## Source package
-To retrieve the source package go to the [downloads](https://googledrive.com/host/0B3fBvzttpiiScXdmZW1OSFlCR2s/) page and download the file named:
+To retrieve the source package go to the [downloads](https://github.com/libyal/libvslvm/releases) page and download the file named:
 ```
 libvslvm-alpha-<version>.tar.gz
 ```
