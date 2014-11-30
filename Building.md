@@ -14,12 +14,12 @@ Or directly packaged with different package managers:
 ## Source package
 To retrieve the source package go to the [downloads](https://github.com/libyal/libvslvm/releases) page and download the file named:
 ```
-libvslvm-alpha-<version>.tar.gz
+libvslvm-experimental-<version>.tar.gz
 ```
 
 To extract the source package run:
 ```
-tar xfv libvslvm-alpha-<version>.tar.gz
+tar xfv libvslvm-experimental-<version>.tar.gz
 ```
 
 This will create the source directory:
@@ -28,7 +28,19 @@ libvslvm-<version>
 ```
 
 ## Git
-To retrieve the source from the git repository make sure to install: git, aclocal, autoconf, automake, autopoint, gettextize and libtoolize.
+**Note that the git repository holds the development version of the source code.**
+
+**If you are not developing it is recommended that you download a source package instead.**
+
+To retrieve the source from the git repository make sure to install:
+* git
+* aclocal
+* autoconf
+* automake
+* autopoint or gettextize
+* libtoolize
+* pkg-config
+
 
 To download and prepare the source for building run:
 ```
@@ -38,7 +50,14 @@ cd libvslvm/
 ./autogen.sh
 ```
 
-**Note that the source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".**
+The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
+
+### Mac OS X
+On Mac OS X the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
+Install the following packages:
+```
+sudo port install autoconf automake gettext libtool pkgconfig
+```
 
 # Using GNU Compiler Collection (GCC)
 
@@ -67,10 +86,30 @@ On Linux make sure libvslvm.so is in the library cache. Normally it suffices to 
 sudo ldconfig
 ```
 
+## Verbose and debug output
+To troubleshoot issues or for low-level format analysis libvslvm supports verbose and debug output.
+
+To enable verbose and debug output support add --enable-verbose-output and --enable-debug-output to configure, e.g.
+```
+./configure --enable-verbose-output --enable-debug-output
+```
+
+This will generate vast amounts of debug information on stderr when the tools are run with -v.
+
 ## Static library
 To make a static library add --enable-shared=no to configure, .e.g:
 ```
 ./configure --enable-shared=no
+```
+
+## Static executables
+Some distributions provide separate packages for static versions of libraries. Make sure you have a static versions of:
+* glibc
+
+
+To make static executables add --enable-static-executables=yes to configure, .e.g:
+```
+./configure --enable-static-executables=yes
 ```
 
 ## Cygwin
@@ -83,24 +122,29 @@ If you want to use Cygwin to build libvslvm make sure to have the following pack
 * libiconv
 * libtool
 * make
+* pkg-config
 
 
 After following the GNU Compiler Collection (GCC) build instructions you should end up with the following DLL:
 ```
 libvslvm/.libs/cygvslvm-0.dll
 ```
+And the following executables:
+```
+vslvmtools/.libs/vslvminfo.exe
+vslvmtools/.libs/vslvmmount.exe
+```
 
 
 ### Using the DLL
 Make sure you use define LIBVSLVM_DLL_IMPORT before including <libvslvm.h>.
-* **TODO describe dependencies**
+
+To be able to use the DLL on other systems than the build system you'll also need to provide:
+* cygwin1.dll
 
 ## Mac OS X
 ### Universal binary
 With XCode you can build a Mac OS X universal binary to run on multiple architectures. The supported architectures and exact command differs per version of Mac OS X.
-
-### libtoolize
-If you find that libtoolize is missing use glibtoolize instead.
 
 #### Mac OS X 10.4
 E.g. on Mac OS X 10.4 to build an PPC and Intel 32-bit multi binary, run the following commands:
@@ -131,6 +175,9 @@ LDFLAGS="-Wl,-syslibroot,/Applications/Xcode.app/Contents/Developer/Platforms/Ma
 make
 make install
 ```
+
+### libtoolize
+If you find that libtoolize is missing use glibtoolize instead.
 
 ## Sun Solaris
 To build libvslvm on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin are defined in the PATH environment variable.
@@ -187,6 +234,12 @@ You should end up with the following DLL:
 libvslvm/.libs/libvslvm-1.dll
 ```
 
+And the following executables:
+```
+vslvmtools/.libs/vslvminfo.exe
+vslvmtools/.libs/vslvmmount.exe
+```
+
 
 To install libvslvm and tools in the MinGW build tree use:
 ```
@@ -230,7 +283,7 @@ mount C:\\MinGW /mingw
 
 To build use:
 ```
-tar xfv libvslvm-alpha-<version>.tar.gz
+tar xfv libvslvm-experimental-<version>.tar.gz
 cd libvslvm-<version>/
 CPPFLAGS=-DWINVER=0x0501 ./configure --prefix=/mingw
 make
@@ -239,7 +292,8 @@ make
 ## Using the DLL
 Make sure you use define LIBVSLVM_DLL_IMPORT before including <libvslvm.h>.
 
-* **TODO describe dependencies**
+To be able to use the DLL on other systems than the build system you'll also need to provide:
+* libgcc_s_dw2-1.dll (or equivalent)
 
 ## Troubleshooting
 While running make I get an error similar to the following:
@@ -264,6 +318,20 @@ Also see the section: Microsoft Visual Studio 2010 express and 64-bit compilatio
 Note that if you want to build libvslvm from source checked out of git with Visual Studio make sure the autotools are able to make a distribution package of libvslvm before trying to build it.
 You can create distribution package by running: "make dist".
 
+
+## Verbose and debug output
+To troubleshoot issues or for low-level format analysis libvslvm supports verbose and debug output.
+
+To enable verbose and debug output support edit:
+```
+common\config_winapi.h
+```
+
+Add the following definitions:
+```
+#define HAVE_VERBOSE_OUTPUT     1
+#define HAVE_DEBUG_OUTPUT       1
+```
 
 ## Building
 Open the file:
@@ -301,7 +369,8 @@ msbuild msvscpp\libvslvm.sln /p:Configuration=Release;Platform=Win32
 ## Using the DLL
 Make sure you use define LIBVSLVM_DLL_IMPORT before including <libvslvm.h>.
 
-On other systems than the build system you'll also need to install the Visual Studio Redistributable package for the DLL to run.
+To be able to use the DLL on other systems than the build system you'll also need to provide:
+* the Microsoft Visual C++ Run-Time DLL (part of the Visual C++ Redistributable package)
 
 ## 64-bit with Microsoft Visual Studio express
 To build a 64-bit version of libvslvm with Microsoft Visual Studio
@@ -363,6 +432,7 @@ This will create the following files in the parent directory:
 ```
 libvslvm_<version>-1_<arch>.deb
 libvslvm-dev_<version>-1_<arch>.deb
+libvslvm-tools_<version>-1_<arch>.deb
 ```
 
 To install, e.g. the library:
@@ -378,7 +448,7 @@ yum install rpm-build []
 
 To build:
 ```
-mv libvslvm-alpha-<version>.tar.gz libvslvm-<version>.tar.gz
+mv libvslvm-experimental-<version>.tar.gz libvslvm-<version>.tar.gz
 rpmbuild -ta libvslvm-<version>.tar.gz
 ```
 
@@ -386,6 +456,7 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libvslvm-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libvslvm-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libvslvm-tools-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libvslvm-<version>-1.src.rpm
 ```
 
