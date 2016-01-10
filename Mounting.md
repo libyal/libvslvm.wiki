@@ -10,9 +10,24 @@ There is support for the following back-ends:
 To build vslvmmount see [Building](https://github.com/libyal/libvslvm/wiki/Building).
 
 # Mounting
-To mount a LVM volume system:
+To mount a LVM volume system you can either:
+
+* mount it directly from a device file;
+* mount it directly our of a RAW storage media image at a certain offset.
+
+To mount directly from a device file:
 ```
-vslvmmount image.raw /mnt/vslvmvolume/
+vslvmmount /dev/sda2 /mnt/vslvmvolume/
+```
+
+To mount directly our of a RAW storage media image at a certain offset:
+```
+vslvmmount -o 524288 image.raw /mnt/vslvmvolume/
+```
+
+Note that vslvmmount takes an offset in bytes if you're copying the output from mmls multiply by the sector size:
+```
+vslvmmount -o $(( 1024 * 512 )) image.raw /mnt/vslvmvolume/
 ```
 
 This will expose a device file that provides the volumes contained in the LVM volume system.
@@ -27,6 +42,28 @@ No sub system to mount LVM.
 
 That means fuse was not detected when building the vslvmtools, check if you have fuse-dev installed and if ./configure is able to detect it.
 The last part of the ./configure output shows you this in an overview.
+
+You can now mount the device file as a loopback device:
+```
+mount -o loop,ro /mnt/vslvmvolume/lvm1 /mnt/ntfs_file_system
+```
+
+## Obtaining the volume offset
+There are several ways to obtain the volume offset.
+
+* Linux fdisk
+* mmls of the [SleuthKit](http://www.sleuthkit.org)
+
+### Linux fdisk
+On Linux you can run fdisk with the list option (-l):
+```
+sudo fdisk -l /dev/sda
+```
+
+Or directly on a partitioned RAW storage media image file:
+```
+fdisk -l image.raw
+```
 
 ## Why is /mnt/vslvmvolume/ not accessible as root
 By default fuse prevents root access to the mount point when a LVM volume system is mounted.
@@ -50,7 +87,7 @@ vslvmmount -X allow_root image.raw /mnt/vslvmvolume/
 ## Windows
 To mount a LVM volume system on Windows:
 ```
-vslvmmount image.raw x:
+vslvmmount -o 524288 image.raw x:
 ```
 
 At the moment the vslvmmount keeps a hold on the console.
