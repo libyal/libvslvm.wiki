@@ -1,25 +1,29 @@
+# Read first
+GitHub will offer you the download options "Source code (zip)" and "Source code (tar.gz)". These are copies of the source, as-is, in the git repository and not suited for distribution. Instead it is highly recommend to use the provided [source distribution package](Building#source-distribution-package), which contains all the necessary dependencies.
+
 # Introduction
 The libvslvm source code can be build with different compilers:
 
-* Using GNU Compiler Collection (GCC)
-  * Using Cygwin
-* Using Minimalist GNU for Windows (MinGW)
-* Using Microsoft Visual Studio
+* [Using GNU Compiler Collection (GCC)](Building#using-gnu-compiler-collection-gcc)
+  * [Using Cygwin](Building#cygwin)
+* [Using Minimalist GNU for Windows (MinGW)](Building#using-minimalist-gnu-for-windows-mingw)
+* [Using Microsoft Visual Studio](Building#using-microsoft-visual-studio)
 
 Or directly packaged with different package managers:
 
-* Using Debian package tools (DEB)
-* Using RedHat package tools (RPM)
-* Using Mac OS X pkgbuild
+* [Using Debian package tools (DEB)](Building#using-debian-package-tools-deb)
+* [Using RedHat package tools (RPM)](Building#using-redhat-package-tools-rpm)
+* [Using Mac OS X pkgbuild](Building#using-mac-os-x-pkgbuild)
+* [Using setup.py](Building#using-setuppy)
 
 # Getting the source
-## Source package
-To retrieve the source package go to the [downloads](https://github.com/libyal/libvslvm/releases) page and download the file named:
+## Source distribution package
+To retrieve the source distribution package go to the [downloads](https://github.com/libyal/libvslvm/releases) page and download the file named:
 ```
 libvslvm-experimental-<version>.tar.gz
 ```
 
-To extract the source package run:
+To extract the source distribution package run:
 ```
 tar xfv libvslvm-experimental-<version>.tar.gz
 ```
@@ -32,7 +36,7 @@ libvslvm-<version>
 ## Git
 **Note that the git repository holds the development version of the source code.**
 
-**If you are not developing it is recommended that you download a source package instead.**
+**If you are not developing it is recommended that you download a source distribution package instead.**
 
 To retrieve the source from the git repository make sure to install:
 
@@ -54,6 +58,12 @@ cd libvslvm/
 ```
 
 The source from the git repository will not work without synchronizing the library dependencies "./synclibs.sh" and having the autotools generate the necessary files "./autogen.sh".
+
+### Debian/Ubuntu
+On Debian based Linux distributions such as Ubuntu install the following packages:
+```
+sudo apt install autoconf automake autopoint libtool pkg-config
+```
 
 ### Mac OS X
 On Mac OS X the XCode command line tools no longer provide the autotools you can obtain them e.g. via [MacPorts](https://www.macports.org/).
@@ -134,6 +144,19 @@ To make static executables add --enable-static-executables=yes to configure, .e.
 ./configure --enable-static-executables=yes
 ```
 
+## Python-bindings
+To compile the Python-bindings you'll need the Python development files.
+
+Make sure that on:
+
+* a Linux machine, you have python-dev (Debian-based) or python-devel (RedHat-based) installed.
+* a Mac OS X machine, XCode if you're using a different Python source tree see Mac OS X notes below.
+
+Adding --enable-python when running ./configure will enable the Python-bindings to be build.
+```
+./configure --enable-python
+```
+
 ## Cygwin
 If you want to use Cygwin to build libvslvm make sure to have the following packages installed:
 
@@ -202,6 +225,25 @@ make install
 
 ### libtoolize
 If you find that libtoolize is missing use glibtoolize instead.
+
+### Python-bindings
+Mac OS X comes with multiple platform specific build Python versions. If you install a different version of Python on Mac OS X make sure that when building and running the Python-bindings you're using the correct version otherwise it will likely result in one of the following errors:
+```
+Fatal Python error: Interpreter not initialized (version mismatch?)
+```
+
+```
+Fatal Python error: PyThreadState_Get: no current thread
+```
+
+To build against a specific version you can tell configure where to look:
+```
+CFLAGS=-I/Library/Frameworks/Python.framework/Versions/2.7/include/ \
+LDFLAGS=-L/Library/Frameworks/Python.framework/Versions/2.7/lib/ \
+./configure --enable-python --with-pyprefix
+```
+
+Adding --with-pyprefix tells configure to use Python to determine where to install the Python-bindings.
 
 ## Sun Solaris
 To build libvslvm on Sun Solaris make sure that /usr/ccs/bin and /usr/sfw/bin are defined in the PATH environment variable.
@@ -381,6 +423,20 @@ patch -p1 < ../dokan.patch
 
 The Dokan library is now ready to be build from the libvslvm Visual Studio solution file and will be named dokan.dll.
 
+## Python-bindings
+To compile the pyvslvm Python-bindings you'll need the Python development files which are part of the Python.org windows installer package.
+
+The Microsoft Visual Studio files are configured to look in:
+```
+C:\Python2.7\
+```
+
+If you want to have the Python development files in a different location you'll have to change the pyvslvm Microsoft Visual Studio settings.
+
+Note that the VSDebug build of the Python-bindings will fail since the Python development files do not come with python2.7_d.lib.
+
+If you do not intend to build the Python-bindings you can safely ignore build errors regarding: pyvslvm.
+
 ## Building
 Open the file:
 ```
@@ -451,22 +507,22 @@ Configuration Properties -> General -> Platform Toolset
 
 Into "Windows7.1SDK"
 
-If you've Cygwin installed on your Visual Studio build machine you can try
-running one of the following scripts to add the x64 settings for you:
+If you've Python installed on your Visual Studio build machine you can try
+running [msvscpp-convert](https://github.com/libyal/libyal/wiki/msvscpp-convert)
+to convert the Visual Studio 2008 solution files to 2010 format and add the x64
+settings for you.
+
 ```
-sh msvscpp/scripts/vs2008_x64.sh
+msvscpp-convert.py --to 2010 msvscpp\libcstring.sln
 ```
 
-Make sure to convert the solution first from 2008 to 2010.
-```
-sh msvscpp/scripts/vs2010_x64.sh
-```
-
+This will create a subdirectory named vs2010 which contains the Visual Studio
+2010 solution files.
 # Using Debian package tools (DEB)
 
 To build libvslvm using the Debian package tools make sure you have the following packages installed:
 ```
-sudo apt-get install build-essential debhelper fakeroot autotools-dev libfuse-dev
+sudo apt-get install build-essential debhelper fakeroot autotools-dev libfuse-dev python-all-dev python3-all-dev
 ```
 
 If you downloaded the source using git make sure to run ./configure at least once to generate the dpkg packaging files.
@@ -481,6 +537,8 @@ This will create the following files in the parent directory:
 ```
 libvslvm_<version>-1_<arch>.deb
 libvslvm-dev_<version>-1_<arch>.deb
+libvslvm-python_<version>-1_<arch>.deb
+libvslvm-python3_<version>-1_<arch>.deb
 libvslvm-tools_<version>-1_<arch>.deb
 ```
 
@@ -492,7 +550,7 @@ sudo dpkg -i libvslvm_<version>-1_<arch>.deb
 # Using RedHat package tools (RPM)
 To build libvslvm using the RedHat package tools make sure you have the following packages installed:
 ```
-yum install rpm-build fuse-devel
+yum install rpm-build fuse-devel python-devel python3-devel
 ```
 
 To build:
@@ -505,6 +563,8 @@ This will create the following files in the rpmbuild directory:
 ```
 ~/rpmbuild/RPMS/<arch>/libvslvm-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libvslvm-devel-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libvslvm-python-<version>-1.<arch>.rpm
+~/rpmbuild/RPMS/<arch>/libvslvm-python3-<version>-1.<arch>.rpm
 ~/rpmbuild/RPMS/<arch>/libvslvm-tools-<version>-1.<arch>.rpm
 ~/rpmbuild/SRPMS/libvslvm-<version>-1.src.rpm
 ```
@@ -514,14 +574,14 @@ To install, e.g. the library:
 sudo rpm -ivh libvslvm-<version>-1.<arch>.rpm
 ```
 
-# Mac OS X package
+# Using Mac OS X pkgbuild
 pkgbuild can be used to create a Mac OS X package.
 
 The following instructions show how to build libvslvm.pkg and libvslvm.dmg from the command line.
 
-First build libvslvm with Python-bindings:
+First build libvslvm:
 ```
-./configure --prefix=/usr
+./configure --prefix=/usr --enable-python --with-pyprefix
 make
 ```
 
@@ -533,7 +593,7 @@ make install DESTDIR=$PWD/tmp
 This will make sure that library paths in the dylib file is set correctly for distribution.
 This is not the case when you use:
 ```
-./configure --prefix=$PWD/tmp
+./configure --prefix=$PWD/tmp --enable-python --with-pyprefix
 ```
 
 You can check the library paths in the dylib by running:
@@ -560,5 +620,18 @@ pkgbuild --root $PWD/tmp --identifier com.github.libyal.libvslvm --version <vers
 To create a distributable disk image:
 ```
 hdiutil create ../libvslvm-<version>.dmg -srcfolder ../libvslvm-<version>.pkg -fs HFS+
+```
+
+# Using setup.py
+setup.py can be used to create a Python-binding only build.
+
+```
+python setup.py build
+sudo python setup.py install
+```
+
+For more details see:
+```
+python setup.py --help
 ```
 

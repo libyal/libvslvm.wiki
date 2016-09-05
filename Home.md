@@ -6,6 +6,14 @@ Project information:
 * Status: experimental
 * Licence: LGPLv3+
 
+Not supported:
+
+
+* multiple physical volumes
+* multiple segments
+* non-linear stripes
+* snapshots
+
 For more information see:
 
 * [How to build from source](https://github.com/libyal/libvslvm/wiki/Building)
