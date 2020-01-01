@@ -1,5 +1,5 @@
 # Introduction
-To mount a LVM volume system you can use vslvmmount.
+To mount a Linux Logical Volume Manager (LVM) volume system you can use vslvmmount.
 
 There is support for the following back-ends:
 
@@ -17,35 +17,41 @@ To mount a LVM volume system you can either:
 
 To mount directly from a device file:
 ```
-vslvmmount /dev/sda2 /mnt/vslvmvolume/
+vslvmmount /dev/sda2 /mnt/fuse
 ```
 
 To mount directly our of a RAW storage media image at a certain offset:
 ```
-vslvmmount -o 524288 image.raw /mnt/vslvmvolume/
+vslvmmount -o 524288 image.raw /mnt/fuse
 ```
 
 Note that vslvmmount takes an offset in bytes if you're copying the output from mmls multiply by the sector size:
 ```
-vslvmmount -o $(( 1024 * 512 )) image.raw /mnt/vslvmvolume/
+vslvmmount -o $(( 1024 * 512 )) image.raw /mnt/fuse
 ```
 
 This will expose a device file that provides the volumes contained in the LVM volume system.
 ```
-/mnt/vslvmvolume/lvm1
+/mnt/fuse/vslvm1
 ```
 
 If you get the error:
 ```
-No sub system to mount LVM.
+No sub system to mount VSLVM.
 ```
 
 That means fuse was not detected when building the vslvmtools, check if you have fuse-dev installed and if ./configure is able to detect it.
 The last part of the ./configure output shows you this in an overview.
 
-You can now mount the device file as a loopback device:
+If your operating system supports loop devices, such as Linux, mount can be used
+to mount the device file as a loop device:
 ```
-mount -o loop,ro /mnt/vslvmvolume/lvm1 /mnt/ntfs_file_system
+mount -o loop,ro /mnt/fuse/vslvm1 /mnt/file_system
+```
+
+On Mac OS hdiutil can be used to mount the device file:
+```
+hdiutil attach -imagekey diskimage-class=CRawDiskImage -nomount /mnt/fuse/vslvm1
 ```
 
 ## Obtaining the volume offset
@@ -65,7 +71,7 @@ Or directly on a partitioned RAW storage media image file:
 fdisk -l image.raw
 ```
 
-## Why is /mnt/vslvmvolume/ not accessible as root
+## Why is /mnt/fuse not accessible as root
 By default fuse prevents root access to the mount point when a LVM volume system is mounted.
 To enable this functionality first check the fuse documentation.
 
@@ -81,7 +87,7 @@ user_allow_other
 
 Pass "allow_root" to the fuse sub system using the vslvmmount -X option:
 ```
-vslvmmount -X allow_root image.raw /mnt/vslvmvolume/
+vslvmmount -X allow_root image.raw /mnt/fuse
 ```
 
 ## Windows
@@ -94,18 +100,18 @@ At the moment the vslvmmount keeps a hold on the console.
 
 This will expose a device file that provides the volumes contained in the LVM volume system.
 ```
-X:\LVM1
+X:\VSLVM1
 ```
 
 # Unmounting
-You can unmount /mnt/vslvmvolume/ using umount:
+You can unmount /mnt/fuse using umount:
 ```
-umount /mnt/vslvmvolume/
+umount /mnt/fuse
 ```
 
 Or fusermount:
 ```
-fusermount -u /mnt/vslvmvolume/
+fusermount -u /mnt/fuse
 ```
 
 ## Windows
