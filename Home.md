@@ -1,13 +1,11 @@
-libvslvm is a library to access the Linux Logical Volume Manager (LVM) volume system format.
+libvslvm is a library to access the Linux Logical Volume Manager (LVM) format.
 
 Project information:
-
 
 * Status: experimental
 * Licence: LGPLv3+
 
 Not supported:
-
 
 * multiple physical volumes
 * multiple segments
@@ -18,5 +16,5 @@ For more information see:
 
 * [How to build from source](https://github.com/libyal/libvslvm/wiki/Building)
 * [Downloads](https://github.com/libyal/libvslvm/releases)
-* [Documentation](https://github.com/libyal/libvslvm/tree/master/documentation)
+* [Documentation](https://github.com/libyal/libvslvm/tree/main/documentation)
 
